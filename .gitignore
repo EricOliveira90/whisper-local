@@ -18,6 +18,19 @@ env/
 *.swp
 *.swo
 
+# Build artifacts
+build/
+dist/
+*.spec.bak
+icon.ico
+*.exe
+
+# Installer
+Output/
+
+# Settings (user-specific)
+settings.json
+
 # OS
 Thumbs.db
 .DS_Store

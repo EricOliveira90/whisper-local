@@ -207,7 +207,6 @@ class TranscriberEngine:
             self._language = language
             lang_name = "English" if language == "en" else "Português"
             self._set_state(STATE_LISTENING, language)
-            self._on_notification("Whisper", f"Switched to {lang_name}")
             self._reset_auto_stop_timer()
             return
 
@@ -216,9 +215,7 @@ class TranscriberEngine:
         self._ensure_audio_stream()
         self._ensure_worker()
 
-        lang_name = "English" if language == "en" else "Português"
         self._set_state(STATE_LISTENING, language)
-        self._on_notification("Whisper", f"🎙 Listening in {lang_name}")
         self._last_speech_time = time.time()
         self._reset_auto_stop_timer()
 
@@ -228,7 +225,6 @@ class TranscriberEngine:
             return
 
         self._stop_listening_internal()
-        self._on_notification("Whisper", "⏹ Stopped listening")
         self._set_state(STATE_READY)
         self._start_auto_unload_timer()
 
@@ -268,7 +264,6 @@ class TranscriberEngine:
         """Called when auto-stop timer fires."""
         if self._state == STATE_LISTENING:
             self._stop_listening_internal()
-            self._on_notification("Whisper", f"Auto-stopped: no speech for {config.AUTO_STOP_SECONDS}s")
             self._set_state(STATE_READY)
             self._start_auto_unload_timer()
 

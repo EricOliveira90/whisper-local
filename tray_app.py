@@ -19,6 +19,7 @@ from plyer import notification
 
 import config
 from engine import TranscriberEngine, STATE_IDLE, STATE_LOADING, STATE_READY, STATE_LISTENING
+from startup import is_startup_enabled, set_startup
 
 
 # ── Settings persistence ────────────────────────────────────────────────────
@@ -209,6 +210,15 @@ class WhisperTrayApp:
         items.append(pystray.MenuItem("Output", pystray.Menu(*output_items)))
 
         items.append(pystray.Menu.SEPARATOR)
+
+        # Run on Startup toggle
+        items.append(pystray.MenuItem(
+            "Run on Startup",
+            self._on_toggle_startup,
+            checked=lambda item: is_startup_enabled(),
+        ))
+
+        items.append(pystray.Menu.SEPARATOR)
         items.append(pystray.MenuItem("Quit", self._on_quit))
 
         return pystray.Menu(*items)
@@ -249,6 +259,17 @@ class WhisperTrayApp:
             save_settings(self.settings)
             self._refresh_menu()
         return handler
+
+    def _on_toggle_startup(self, icon, item):
+        """Toggle the 'Run on Startup' setting."""
+        currently_enabled = is_startup_enabled()
+        success = set_startup(not currently_enabled)
+        if success:
+            state_str = "enabled" if not currently_enabled else "disabled"
+            self._show_notification("Whisper Local", f"Run on Startup {state_str}")
+        else:
+            self._show_notification("Whisper Local", "Failed to change startup setting")
+        self._refresh_menu()
 
     def _on_quit(self, icon, item):
         self.engine.shutdown()
@@ -309,7 +330,18 @@ class WhisperTrayApp:
         import time as _time
 
         def _debounced(callback):
+            """Debounce wrapper for on_press_key (receives event arg)."""
             def wrapper(event):
+                now = _time.time()
+                if now - self._last_hotkey_time < 0.4:
+                    return
+                self._last_hotkey_time = now
+                callback()
+            return wrapper
+
+        def _debounced_noarg(callback):
+            """Debounce wrapper for add_hotkey (no event arg)."""
+            def wrapper():
                 now = _time.time()
                 if now - self._last_hotkey_time < 0.4:
                     return
@@ -325,9 +357,10 @@ class WhisperTrayApp:
             config.HOTKEY_PORTUGUESE,
             _debounced(lambda: self.engine.start_listening("pt")),
         )
-        keyboard.on_press_key(
+        # Use add_hotkey for key combinations like "ctrl+shift+q"
+        keyboard.add_hotkey(
             config.HOTKEY_QUIT,
-            _debounced(lambda: self._on_quit(self.icon, None)),
+            _debounced_noarg(lambda: self._on_quit(self.icon, None)),
         )
 
     # ── Run ──────────────────────────────────────────────────────────────────
