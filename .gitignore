@@ -3,8 +3,6 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.egg-info/
-dist/
-build/
 *.egg
 
 # Virtual environments
@@ -18,15 +16,10 @@ env/
 *.swp
 *.swo
 
-# Build artifacts
+# Build artifacts (from previous exe builds)
 build/
 dist/
-*.spec.bak
 icon.ico
-*.exe
-
-# Installer
-Output/
 
 # Settings (user-specific)
 settings.json

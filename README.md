@@ -2,7 +2,7 @@
 
 Local, real-time speech-to-text using [Faster-Whisper](https://github.com/SYSTRAN/faster-whisper). All processing runs on your CPU — no cloud, no API keys. Transcriptions are typed directly into whatever text field you're focused on.
 
-## Quick Start (Tray App)
+## Quick Start
 
 ### 1. Setup
 
@@ -57,7 +57,7 @@ The Whisper model uses **~1-2 GB of RAM** when loaded. The tray app manages this
 - **Auto-unload**: If you don't use it for 10 minutes after stopping, the model is unloaded and RAM is freed
 - **Manual control**: Right-click tray → **Load Model** / **Unload Model** at any time
 
-You're always notified via Windows notifications when the model loads, unloads, or auto-stops.
+You're always notified via Windows notifications when the model loads, unloads, or auto-unloads.
 
 ## Tray Menu Options
 
@@ -82,6 +82,10 @@ Right-click → **Output** to choose (changeable anytime):
 | **Clipboard only** | Copies transcription to clipboard |
 | **Both** | Types into field AND copies to clipboard |
 
+### Run on Startup
+
+Right-click → **Run on Startup** to toggle auto-launch on Windows login. Uses the Windows registry (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`) — no admin privileges required.
+
 Your selections are saved to `settings.json` and persist across restarts.
 
 ## Configuration
@@ -102,73 +106,6 @@ Edit `config.py` for advanced settings:
 | `HOTKEY_ENGLISH` | `f9` | Hotkey for English |
 | `HOTKEY_PORTUGUESE` | `f10` | Hotkey for Portuguese |
 
-## Standalone Mode (Terminal)
-
-The original terminal-based transcriber still works:
-
-```bash
-python transcriber.py
-```
-
-This shows a console UI with colored output and is useful for debugging.
-
-## Building the Windows Installer
-
-You can build a standalone Windows executable and installer — no Python needed on the target machine.
-
-### Prerequisites
-
-```bash
-# 1. Install dependencies (if not already done)
-pip install -r requirements.txt
-
-# 2. Install PyInstaller
-pip install pyinstaller
-
-# 3. Install Inno Setup (for the installer)
-winget install --id JRSoftware.InnoSetup -e --accept-package-agreements
-```
-
-### Build
-
-**Option A: One-click build** — double-click `build.bat` (handles everything automatically)
-
-**Option B: Manual build**
-```bash
-# Generate the application icon
-python create_icon.py
-
-# Build the executable with PyInstaller
-pyinstaller whisper_local.spec --noconfirm
-
-# Build the installer with Inno Setup
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
-```
-
-### Output
-
-| File | Description |
-|------|-------------|
-| `dist\WhisperLocal\WhisperLocal.exe` | Standalone executable (can be run directly) |
-| `dist\WhisperLocalSetup.exe` | Windows installer |
-
-### Installer Features
-
-- Installs to Program Files (or user's AppData if no admin)
-- Creates Start Menu shortcuts
-- Optional Desktop shortcut
-- Optional "Run on Windows Startup" (adds registry entry)
-- Includes a proper uninstaller (via Add/Remove Programs)
-- Option to launch the app after installation
-
-### Run on Startup
-
-You can enable/disable startup in two ways:
-1. **During installation**: Check "Run on Windows startup" in the installer
-2. **Anytime**: Right-click the tray icon → **Run on Startup** (toggleable checkbox)
-
-This uses the Windows registry (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`) and does not require admin privileges.
-
 ## Project Structure
 
 ```
@@ -176,15 +113,10 @@ whisper-local/
 ├── launch.bat          # Double-click to start tray app (no console)
 ├── tray_app.py         # System tray application
 ├── engine.py           # Core transcription engine (TranscriberEngine class)
-├── transcriber.py      # Standalone terminal transcriber
 ├── config.py           # Configuration defaults
 ├── startup.py          # Windows startup registry management
 ├── settings.json       # User preferences (auto-created by tray app)
 ├── requirements.txt    # Python dependencies
-├── create_icon.py      # Generates icon.ico for the executable
-├── whisper_local.spec  # PyInstaller build specification
-├── build.bat           # One-click build script (exe + installer)
-├── installer.iss       # Inno Setup installer script
 └── README.md           # This file
 ```
 

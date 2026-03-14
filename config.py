@@ -62,12 +62,6 @@ VAD_PARAMETERS = {
 #   "both"      → Type into active field AND copy to clipboard
 OUTPUT_MODE = "type"
 
-# Show timestamps in console output (only relevant for standalone mode)
-SHOW_TIMESTAMPS = False
-
-# Copy transcription to clipboard (only relevant for standalone mode)
-COPY_TO_CLIPBOARD = False
-
 # ── Tray App Settings ──────────────────────────────────────────────────────
 # Auto-stop listening after this many seconds of silence (0 = disabled)
 AUTO_STOP_SECONDS = 30

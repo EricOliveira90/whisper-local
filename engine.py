@@ -2,11 +2,10 @@
 TranscriberEngine — Core transcription logic.
 
 Provides a reusable engine with load/unload/start/stop lifecycle,
-used by both the standalone transcriber and the tray app.
+used by the tray app.
 """
 
 import gc
-import sys
 import time
 import threading
 import queue
@@ -60,7 +59,6 @@ class TranscriberEngine:
         self._model = None
         self._model_size = config.MODEL_SIZE
         self._output_mode = config.OUTPUT_MODE
-        self._lock = threading.Lock()
 
         # Audio
         self._audio_queue = queue.Queue()
@@ -205,7 +203,6 @@ class TranscriberEngine:
             # Switch language — process buffered audio first
             self._process_buffer()
             self._language = language
-            lang_name = "English" if language == "en" else "Português"
             self._set_state(STATE_LISTENING, language)
             self._reset_auto_stop_timer()
             return
